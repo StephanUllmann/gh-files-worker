@@ -93,7 +93,7 @@ app.get('/files/:owner/:repo/:branch/:path{.+}', async (c) => {
       tree_sha: branch,
       recursive: 'true',
     });
-    // console.log('TREE DATA:', treeData);
+    console.log('TREE DATA:', treeData);
 
     // 4. Filter for files in our specific subdirectory and fetch contents in parallel
     const fileSpecs = await Promise.all(

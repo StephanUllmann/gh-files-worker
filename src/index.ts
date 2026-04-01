@@ -93,7 +93,7 @@ app.get('/files/:owner/:repo/:branch/:path{.+}', async (c) => {
       tree_sha: branch,
       recursive: 'true',
     });
-    console.log('TREE DATA:', treeData);
+    // console.log('TREE DATA:', treeData);
 
     // 4. Filter for files in our specific subdirectory and fetch contents in parallel
     const fileSpecs = await Promise.all(
@@ -119,7 +119,7 @@ app.get('/files/:owner/:repo/:branch/:path{.+}', async (c) => {
 
     // 5. Build the nested object
     const webContainerFiles = buildWebContainerTree(fileSpecs, path);
-    console.log('CONTAINER FILES:', webContainerFiles);
+    // console.log('CONTAINER FILES:', webContainerFiles);
     // 6. Update KV Cache with a 60-day TTL (5,184,000 seconds)
     await c.env.KV.put(cacheKey, JSON.stringify(webContainerFiles), {
       metadata: { etag: newEtag },
@@ -131,7 +131,7 @@ app.get('/files/:owner/:repo/:branch/:path{.+}', async (c) => {
     // 7. Handle the 304 Not Modified Case
     // Octokit throws an error on 304. We catch it and serve the cache.
     if (err.status === 304 && cachedValue) {
-      console.log('CACHE HIT');
+      // console.log('CACHE HIT');
       return c.json(JSON.parse(cachedValue));
     }
 

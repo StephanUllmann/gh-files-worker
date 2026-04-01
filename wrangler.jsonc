@@ -3,6 +3,12 @@
   "name": "gh-proxy",
   "main": "src/index.ts",
   "compatibility_date": "2026-03-31",
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+    },
+  },
   "kv_namespaces": [
     {
       "binding": "KV",

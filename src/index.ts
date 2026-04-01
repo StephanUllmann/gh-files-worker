@@ -7,6 +7,13 @@ type Bindings = {
   GH_TOKEN: string;
 };
 
+const IGNORED_FILES = new Set([
+  'package-lock.json',
+  'yarn.lock',
+  'pnpm-lock.yaml',
+  'bun.lockb',
+]);
+
 const app = new Hono<{ Bindings: Bindings }>();
 
 // Enable CORS so your React frontend can fetch the WebContainer object
@@ -98,9 +105,18 @@ app.get('/files/:owner/:repo/:branch/:path{.+}', async (c) => {
     // 4. Filter for files in our specific subdirectory and fetch contents in parallel
     const fileSpecs = await Promise.all(
       treeData.tree
-        .filter(
-          (node) => node.type === 'blob' && node.path?.startsWith(`${path}/`)
-        )
+        .filter((node) => {
+          // Must be a file (blob) and must be inside our target directory
+          if (node.type !== 'blob' || !node.path?.startsWith(`${path}/`)) {
+            return false;
+          }
+
+          // Extract just the filename from the path
+          const fileName = node.path.split('/').pop();
+
+          // Exclude it if it's in our ignored list
+          return !IGNORED_FILES.has(fileName!);
+        })
         .map(async (node) => {
           // Fetch directly from raw.githubusercontent for maximum speed
           const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${node.path}`;
